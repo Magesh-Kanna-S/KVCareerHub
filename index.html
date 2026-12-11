@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KVIM | Career Intelligence Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-logo">KVIM</span>
+      <span class="brand-divider">|</span>
+      <span class="brand-subtitle">CAREER INTELLIGENCE HUB</span>
+    </div>
+
+    <div class="topbar-right">
+      <!-- OPTIMIZED STUDENT SELECTOR BAR -->
+      <div class="student-switcher" id="studentSelectorWrapper">
+        <button id="prevStudentBtn" class="step-btn" title="Previous Student" aria-label="Previous Student">&#9664;</button>
+        <div class="student-combo">
+          <input type="text" id="studentSearchInput" class="student-search-input" placeholder="Search name or Reg No..." autocomplete="off" />
+          <select id="studentSelect" class="student-select" aria-label="Select Student"></select>
+        </div>
+        <button id="nextStudentBtn" class="step-btn" title="Next Student" aria-label="Next Student">&#9654;</button>
+        <span class="student-count-badge" id="studentCountBadge">1 / 1</span>
+      </div>
+
+      <button id="syncRefreshBtn" class="icon-btn" title="Refresh Data from Google Sheet" style="display:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <span>SYNC</span>
+      </button>
+
+      <button id="configBtn" class="icon-btn" title="Connect Open-Link Google Sheet">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span id="dataSourceBadge">CONNECT SHEET</span>
+      </button>
+
+      <div class="profile-pill" id="profileBadge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span id="profileBadgeText">DEMO PROFILE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP LAYOUT -->
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="student-profile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Student Profile</span>
+        </button>
+        <button class="nav-item" data-view="skill-framework">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <span>Skill Framework</span>
+        </button>
+        <button class="nav-item" data-view="assessments">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="8" y1="8" x2="16" y2="8"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+            <line x1="8" y1="16" x2="13" y2="16"/>
+          </svg>
+          <span>Assessments</span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Reports</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- PAGE TITLE HEADER -->
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Individual Student Dashboard</h1>
+          <span class="page-divider">|</span>
+          <span class="page-subtitle" id="batchSubtitle">MBA 2026 – 2028 · Three-Semester Overview</span>
+        </div>
+        <div class="page-header-right" id="quickJumpHint"></div>
+      </div>
+
+      <!-- TWO-COLUMN DASHBOARD GRID -->
+      <div class="dashboard-grid" id="dashboardView">
+        <!-- LEFT COLUMN -->
+        <div class="col-left">
+          <!-- STUDENT BIO CARD -->
+          <section class="card student-card">
+            <div class="student-top">
+              <div class="student-identity">
+                <img id="studentAvatar" src="" alt="Student Photo" class="student-avatar" />
+                <div class="student-meta">
+                  <h2 id="studentName">Priya S</h2>
+                  <p class="reg-no" id="studentReg">Registration No: 26MBA014</p>
+                  <p class="batch-text" id="studentBatch">MBA 2026 – 2028</p>
+                </div>
+              </div>
+
+              <div class="student-details-grid">
+                <div class="detail-row">
+                  <div class="detail-box">
+                    <span class="detail-label">UG Degree</span>
+                    <span class="detail-value" id="studentUg">B.Com</span>
+                  </div>
+                  <div class="detail-box border-left">
+                    <span class="detail-label">Languages</span>
+                    <span class="detail-value" id="studentLang">Tamil, English</span>
+                  </div>
+                </div>
+                <div class="ug-skills-box">
+                  <span class="detail-label">UG Skills Acquired</span>
+                  <div class="skill-chips" id="ugSkillChips"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MBA SPECIALISATION PROFILE -->
+            <div class="spec-section">
+              <h3 class="section-micro-title">MBA SPECIALISATION PROFILE</h3>
+              <div class="spec-grid">
+                <div class="spec-card">
+                  <div class="spec-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#c94a5a">
+                      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                  </div>
+                  <div class="spec-info">
+                    <span class="spec-label">Specialisation 1</span>
+                    <strong class="spec-title" id="spec1Title">Human Resource Management</strong>
+                  </div>
+                </div>
+
+                <div class="spec-card">
+                  <div class="spec-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#c94a5a">
+                      <rect x="4" y="13" width="4" height="7" rx="1"/>
+                      <rect x="10" y="9" width="4" height="11" rx="1"/>
+                      <rect x="16" y="4" width="4" height="16" rx="1"/>
+                    </svg>
+                  </div>
+                  <div class="spec-info">
+                    <span class="spec-label">Specialisation 2</span>
+                    <strong class="spec-title" id="spec2Title">Business Analytics</strong>
+                  </div>
+                </div>
+
+                <div class="spec-card preferred-card">
+                  <div class="spec-info">
+                    <span class="spec-label">Preferred Placement Specialisation</span>
+                    <strong class="spec-title" id="preferredSpecTitle">Human Resource Management</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SEMESTER JOURNEY BAR -->
+          <section class="card journey-bar">
+            <div class="journey-label">Semester Journey</div>
+            <div class="semester-tabs" id="semesterTabs">
+              <button class="sem-tab active" data-sem="1">
+                <span class="sem-name">Sem 1</span>
+                <span class="sem-dates" id="sem1Dates">Jun – Oct 2026</span>
+              </button>
+              <button class="sem-tab" data-sem="2">
+                <span class="sem-name">Sem 2</span>
+                <span class="sem-dates" id="sem2Dates">Nov 2026 – Mar 2027</span>
+              </button>
+              <button class="sem-tab" data-sem="3">
+                <span class="sem-name">Sem 3</span>
+                <span class="sem-dates" id="sem3Dates">Apr – Aug 2027</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- SPECIALISATION 1 & 2 SKILL ACQUISITION TABLES -->
+          <section class="card skills-card">
+            <!-- Table 1 -->
+            <div class="skill-block" id="spec1Block">
+              <div class="card-header-with-icon">
+                <div class="header-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#c94a5a">
+                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="card-title" id="spec1TableHeading">Human Resource Management – Skill Acquisition</h2>
+                  <p class="card-subtitle">Competency attainment by semester (Acquired Skills / Total Skills)</p>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="skill-table">
+                  <thead>
+                    <tr>
+                      <th class="col-sno">S. No.</th>
+                      <th class="col-domain">Competency Domain</th>
+                      <th class="col-sem">Sem 1</th>
+                      <th class="col-sem">Sem 2</th>
+                      <th class="col-sem">Sem 3</th>
+                    </tr>
+                  </thead>
+                  <tbody id="spec1TableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Table 2 -->
+            <div class="skill-block mt-18" id="spec2Block">
+              <div class="card-header-with-icon">
+                <div class="header-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#c94a5a">
+                    <rect x="4" y="13" width="4" height="7" rx="1"/>
+                    <rect x="10" y="9" width="4" height="11" rx="1"/>
+                    <rect x="16" y="4" width="4" height="16" rx="1"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="card-title" id="spec2TableHeading">Business Analytics – Skill Acquisition</h2>
+                  <p class="card-subtitle">Competency attainment by semester (Acquired Skills / Total Skills)</p>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="skill-table">
+                  <thead>
+                    <tr>
+                      <th class="col-sno">S. No.</th>
+                      <th class="col-domain">Competency Domain</th>
+                      <th class="col-sem">Sem 1</th>
+                      <th class="col-sem">Sem 2</th>
+                      <th class="col-sem">Sem 3</th>
+                    </tr>
+                  </thead>
+                  <tbody id="spec2TableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Legend Bar -->
+            <div class="legend-bar">
+              <div class="legend-items">
+                <span class="legend-item"><i class="swatch high"></i> High (≥ 70%)</span>
+                <span class="legend-item"><i class="swatch medium"></i> Medium (40% – 69%)</span>
+                <span class="legend-item"><i class="swatch low"></i> Low (&lt; 40%)</span>
+              </div>
+              <div class="legend-hint">| &nbsp; Tap a domain to view individual skills and status</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-right">
+          <!-- ENGLISH PROFICIENCY CARD -->
+          <section class="card english-card">
+            <div class="english-layout">
+              <div class="english-chart-area">
+                <div class="card-header-with-icon">
+                  <div class="header-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#c94a5a">
+                      <path d="M4 4h7v16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm9 0h7a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-7V4z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="card-title">English Proficiency</h2>
+                    <p class="card-subtitle">One faculty-assigned grade per semester</p>
+                  </div>
+                </div>
+                <div id="englishLineChart" class="svg-chart-container"></div>
+              </div>
+
+              <div class="grade-scale-box">
+                <div class="grade-scale-header">Grade Scale</div>
+                <table class="grade-scale-table">
+                  <tr><td><strong>A+</strong></td><td>Highest</td></tr>
+                  <tr><td><strong>A</strong></td><td>Proficient</td></tr>
+                  <tr><td><strong>B</strong></td><td>Competent</td></tr>
+                  <tr><td><strong>C</strong></td><td>Developing</td></tr>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- DISC SCORE ANALYSIS CARD -->
+          <section class="card disc-chart-card">
+            <div class="card-header-with-icon">
+              <div class="header-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="#c94a5a">
+                  <rect x="4" y="13" width="4" height="7" rx="1"/>
+                  <rect x="10" y="9" width="4" height="11" rx="1"/>
+                  <rect x="16" y="4" width="4" height="16" rx="1"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">DISC Score Analysis</h2>
+                <p class="card-subtitle">DISC assessment scores (0 – 100) across three semesters</p>
+              </div>
+            </div>
+
+            <div class="disc-chart-wrapper">
+              <div id="discBarChart" class="svg-chart-container"></div>
+              <div class="disc-legend">
+                <div class="disc-legend-item"><span class="disc-box sem1"></span> Sem 1</div>
+                <div class="disc-legend-item"><span class="disc-box sem2"></span> Sem 2</div>
+                <div class="disc-legend-item"><span class="disc-box sem3"></span> Sem 3</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- DISC ACTIVITY TRACKER CARD -->
+          <section class="card disc-tracker-card">
+            <div class="card-header-with-icon">
+              <div class="header-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c94a5a" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <line x1="8" y1="8" x2="16" y2="8"/>
+                  <line x1="8" y1="12" x2="16" y2="12"/>
+                  <line x1="8" y1="16" x2="13" y2="16"/>
+                </svg>
+              </div>
+              <h2 class="card-title">DISC Activity Tracker</h2>
+            </div>
+
+            <table class="tracker-table">
+              <thead>
+                <tr>
+                  <th style="width: 18%;">Semester</th>
+                  <th style="width: 62%;">Assigned Activities</th>
+                  <th style="width: 20%; text-align: center;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="discTrackerBody"></tbody>
+            </table>
+          </section>
+
+          <!-- COMPETENCY DEVELOPMENT INSIGHTS CARD -->
+          <section class="card insights-card">
+            <div class="card-header-with-icon">
+              <div class="header-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c94a5a" stroke-width="2.5">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                  <polyline points="16 7 22 7 22 13"/>
+                </svg>
+              </div>
+              <h2 class="card-title">Competency Development Insights</h2>
+            </div>
+
+            <div class="insights-grid">
+              <div class="kpi-box">
+                <div class="kpi-top">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3aa76d" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="9 12 11 14 15 10"/>
+                  </svg>
+                  <span class="kpi-number" id="kpiAcquired">32</span>
+                </div>
+                <p class="kpi-label">Unique skills acquired</p>
+              </div>
+
+              <div class="kpi-box">
+                <div class="kpi-top">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d99b38" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="6"/>
+                    <circle cx="12" cy="12" r="2"/>
+                  </svg>
+                  <span class="kpi-number" id="kpiRemaining">18</span>
+                </div>
+                <p class="kpi-label">Skills yet to acquire</p>
+              </div>
+
+              <div class="observations-box">
+                <h4 class="obs-title">Development Observations</h4>
+                <ul class="obs-list" id="observationsList"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- SECONDARY VIEWS (TAB NAVIGATION) -->
+      <div id="secondaryView" class="secondary-view" style="display:none;"></div>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span>KVIM &nbsp;·&nbsp; Career Department</span>
+    <span class="footer-note" id="footerDisclaimer">Demonstration data only. Not based on any actual student records.</span>
+  </footer>
+
+  <!-- DOMAIN SKILL DRILL-DOWN MODAL -->
+  <div id="domainModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-badge" id="modalSpecBadge">SPECIALISATION</span>
+          <h3 id="modalDomainTitle">Competency Domain</h3>
+        </div>
+        <button class="modal-close" id="closeDomainModal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalDomainBody"></div>
+    </div>
+  </div>
+
+  <!-- GOOGLE SHEET CONFIGURATION MODAL -->
+  <div id="configModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box config-modal">
+      <div class="modal-header">
+        <div>
+          <span class="modal-badge">OPEN-LINK GOOGLE SHEET BACKEND</span>
+          <h3>Connect Google Sheet Data Source</h3>
+        </div>
+        <button class="modal-close" id="closeConfigModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="checklist-box">
+          <strong>Important Google Sheets Checklist:</strong>
+          <ol>
+            <li>If you uploaded an <code>.xlsx</code> file to Google Drive, open it in Google Sheets and click <strong>File &rarr; Save as Google Sheets</strong> first! (Raw <code>.xlsx</code> files cannot be queried via public CSV links).</li>
+            <li>Click <strong>Share</strong> (top right) &rarr; General Access &rarr; <strong>Anyone with the link &rarr; Viewer</strong>.</li>
+            <li>Ensure the tab names below match the tabs in your Google Sheet.</li>
+            <li>For student photos, paste any Google Drive sharing link (set to <em>Anyone with the link &rarr; Viewer</em>) into the <code>avatar_url</code> (or <code>drive_link</code>) column of the <strong>Students</strong> tab.</li>
+          </ol>
+        </div>
+
+        <div class="form-group">
+          <label for="sheetUrlInput">Google Sheet URL or Sheet ID</label>
+          <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit" />
+        </div>
+
+        <div class="form-row-5">
+          <div class="form-group">
+            <label for="tabStudents">Students Tab</label>
+            <input type="text" id="tabStudents" value="Students" />
+          </div>
+          <div class="form-group">
+            <label for="tabSkills">Skills Tab</label>
+            <input type="text" id="tabSkills" value="Skills" />
+          </div>
+          <div class="form-group">
+            <label for="tabEnglish">English Tab</label>
+            <input type="text" id="tabEnglish" value="English" />
+          </div>
+          <div class="form-group">
+            <label for="tabDisc">DISC Tab</label>
+            <input type="text" id="tabDisc" value="DISC" />
+          </div>
+          <div class="form-group">
+            <label for="tabActivities">Activities Tab</label>
+            <input type="text" id="tabActivities" value="Activities" />
+          </div>
+        </div>
+
+        <div id="configStatus" class="config-status"></div>
+
+        <div class="modal-actions">
+          <button id="resetDemoBtn" class="btn-secondary">Reset to Demo Data</button>
+          <button id="saveSheetBtn" class="btn-primary">Connect & Sync Sheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
